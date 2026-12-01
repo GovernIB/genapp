@@ -1,6 +1,7 @@
 package org.fundaciobit.demogenapp.back.controller.all;
 
 import java.util.List;
+import java.util.Map;
 
 import javax.ejb.EJB;
 import javax.servlet.http.HttpServletRequest;
@@ -15,6 +16,8 @@ import org.fundaciobit.demogenapp.persistence.AssignaturaJPA;
 import org.fundaciobit.genapp.common.i18n.I18NException;
 import org.fundaciobit.genapp.common.query.Field;
 import org.fundaciobit.genapp.common.web.HtmlUtils;
+import org.fundaciobit.genapp.common.web.form.AdditionalButton;
+import org.fundaciobit.genapp.common.web.form.AdditionalButtonStyle;
 import org.fundaciobit.genapp.common.web.menuoptions.MenuOption;
 import org.fundaciobit.genapp.common.web.tiles.Tile;
 import org.fundaciobit.genapp.common.web.tiles.TileAttribute;
@@ -27,7 +30,9 @@ import org.springframework.web.servlet.ModelAndView;
 /**
  * 
  * @author anadal
+ * 
  * 5 nov 2025 10:57:58
+ * 1 dic 2026 11:12:57
  */
 @MenuOption(
         labelCode = "assignatura.assignatura.plural",
@@ -82,6 +87,50 @@ public class AssignaturaAllController extends AssignaturaController {
             List<Field<?>> defaultFilters = assignaturaFilterForm.getDefaultFilterByFields();
             defaultFilters.add(AssignaturaFields.CREDITS);
             assignaturaFilterForm.setFilterByFields(defaultFilters);
+
+            // Afegir Accions a cada fila (additionabuttonsForEachIntem)
+
+            //  type, icon
+            Map<AdditionalButtonStyle, String> botonsDeAccions1 = Map.of(
+
+                    // btn-primary
+                    AdditionalButtonStyle.PRIMARY, "fas fa-star",
+                    // "btn-secondary"
+                    AdditionalButtonStyle.SECONDARY, "fas fa-star-of-life",
+                    // "btn-success"
+                    AdditionalButtonStyle.SUCCESS, "fas fa-check-square",
+                    // ("btn-danger")
+                    AdditionalButtonStyle.DANGER, "fas fa-radiation");
+            Map<AdditionalButtonStyle, String> botonsDeAccions2 = Map.of(
+                    // ("btn-warning")
+                    AdditionalButtonStyle.WARNING, "fas fa-exclamation-triangle",
+                    // ("btn-info")
+                    AdditionalButtonStyle.INFO, "fas fa-info-circle",
+                    // ("btn-light")
+                    AdditionalButtonStyle.LIGHT, "fas fa-lightbulb",
+                    // ("btn-dark")
+                    AdditionalButtonStyle.DARK, "fas fa-moon");
+
+            // String icon, String codeText, String link, AdditionalButtonStyle style
+            botonsDeAccions1.forEach((style, icon) -> {
+                String link = "javascript:alert('Exemple de Boto addAdditionalButtonForEachItem (AdditionalButtonStyle."
+                        + style.name() + ")');";
+                assignaturaFilterForm.addAdditionalButtonForEachItem(new AdditionalButton(icon,
+                        "=Botó addAdditionalButtonForEachItem (" + style.name() + ")", link, style));
+            });
+
+            // Afegir botons addicional a la part superior de la llista
+            botonsDeAccions2.forEach((style, icon) -> {
+
+                String link = "javascript:alert('Exemple de Boto addAdditionalButton (AdditionalButtonStyle."
+                        + style.name() + ")');";
+                assignaturaFilterForm.addAdditionalButton(
+                        new AdditionalButton(icon, "=Botó addAdditionalButton (" + style.name() + ")", link, style));
+            });
+
+            // Botoneta de tipus 
+            assignaturaFilterForm.setActionsRenderer(AssignaturaFilterForm.ACTIONS_RENDERER_DROPDOWN_BUTTON);
+
         }
 
         return assignaturaFilterForm;
