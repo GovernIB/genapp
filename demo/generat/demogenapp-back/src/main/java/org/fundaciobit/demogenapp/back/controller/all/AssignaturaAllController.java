@@ -11,6 +11,7 @@ import org.fundaciobit.demogenapp.back.form.webdb.AssignaturaFilterForm;
 import org.fundaciobit.demogenapp.back.form.webdb.AssignaturaForm;
 import org.fundaciobit.demogenapp.back.utils.Tab;
 import org.fundaciobit.demogenapp.logic.AssignaturaRunAsUserLogicaService;
+import org.fundaciobit.demogenapp.model.entity.Assignatura;
 import org.fundaciobit.demogenapp.model.fields.AssignaturaFields;
 import org.fundaciobit.demogenapp.persistence.AssignaturaJPA;
 import org.fundaciobit.genapp.common.i18n.I18NException;
@@ -141,6 +142,27 @@ public class AssignaturaAllController extends AssignaturaController {
             throws I18NException {
         // La crida passa per l'EJB delegat, per tant s'aplica @RunAs(DEM_USER)
         return assignaturaRunAsUserEjb.findByPrimaryKey(assignaturaID);
+    }
+
+    @Override
+    public void postList(HttpServletRequest request, ModelAndView mav, AssignaturaFilterForm filterForm,
+            List<Assignatura> list) throws I18NException {
+
+        super.postList(request, mav, filterForm, list);
+
+        AdditionalButtonStyle[] styles = AdditionalButtonStyle.values();
+
+        int i = 0;
+
+        for (Assignatura assignatura : list) {
+
+            AdditionalButtonStyle style = styles[i % styles.length];
+
+            filterForm.addAdditionalInfoForActionsRendererByPK(assignatura.getAssignaturaID(), style.getStyle());
+            i++;
+
+        }
+
     }
 
     @Override
