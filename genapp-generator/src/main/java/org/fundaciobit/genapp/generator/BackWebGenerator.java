@@ -13,6 +13,7 @@ import org.fundaciobit.genapp.ForeignKey;
 import org.fundaciobit.genapp.Project;
 import org.fundaciobit.genapp.TableInfo;
 import org.fundaciobit.genapp.WebType;
+import org.fundaciobit.genapp.common.web.form.AdditionalButtonStyle;
 import org.fundaciobit.genapp.common.web.form.BaseFilterForm;
 import org.fundaciobit.genapp.common.web.html.HtmlCSS;
 import org.fundaciobit.genapp.common.web.html.IconUtils;
@@ -23,8 +24,6 @@ import org.fundaciobit.genapp.common.web.html.IconUtils;
  *
  */
 public class BackWebGenerator extends IconUtils {
-
-    
 
     public static List<SourceFile> generateListJsp(String packageControllerBack, String packageFormBack,
             String packageValidatorBack, String jpaPackage, String ejbPackage, BasicPackages packages, Project project,
@@ -79,7 +78,7 @@ public class BackWebGenerator extends IconUtils {
                 code.append("<%-- ========= FITXER AUTOGENERAT - NO MODIFICAR !!!!! --%>\n");
                 code.append("<%@ include file=\"/WEB-INF/jsp/moduls/includes.jsp\"%>\n");
                 code.append("\n");
-                
+
                 code.append("<fieldset>\n");
                 code.append("<legend class=\"sr-only\">Evitar errors d'Accessibilitat Web</legend>\n");
 
@@ -203,8 +202,9 @@ public class BackWebGenerator extends IconUtils {
                 code.append("  <fieldset>\n");
                 code.append("  <legend class=\"sr-only\">Selecci&oacute; d'elements de la llista</legend>\n");
                 code.append("  </c:if>\n");
-                code.append("  <table class=\"table table-sm table-bordered table-striped table-genapp table-genapp-list\""
-                        + " style=\"width:auto;\" > \n");
+                code.append(
+                        "  <table class=\"table table-sm table-bordered table-striped table-genapp table-genapp-list\""
+                                + " style=\"width:auto;\" > \n");
                 code.append("    <thead>\n");
                 code.append("      <tr>\n\n");
 
@@ -274,7 +274,8 @@ public class BackWebGenerator extends IconUtils {
                 codeHeaderMultipleSelect
                         .append("      <c:if test=\"${" + instanceFilterForm + ".visibleMultipleSelection}\">\n");
                 codeHeaderMultipleSelect.append("    <th aria-label=\"Seleccionar tots\">");
-                codeHeaderMultipleSelect.append("<input type=\"checkbox\" aria-label=\"SeleccionarTots\" onClick=\"selectUnselectCheckBoxes(this)\" />");
+                codeHeaderMultipleSelect.append(
+                        "<input type=\"checkbox\" aria-label=\"SeleccionarTots\" onClick=\"selectUnselectCheckBoxes(this)\" />");
                 codeHeaderMultipleSelect.append("</th>\n");
                 codeHeaderMultipleSelect.append("      </c:if>\n");
 
@@ -291,7 +292,8 @@ public class BackWebGenerator extends IconUtils {
                 codeSubtitle.append("\n");
                 codeSubtitle.append("  <c:if test=\"${not empty " + instanceFilterForm + ".subTitleCode}\">\n");
                 // TODO PASSA A STYLE !!!!
-                codeSubtitle.append("<p style=\"margin-top:-5px; margin-bottom:15px; font-style:italic; font-size: 1rem;font-weight: 500;line-height: 1.2;\">\n");
+                codeSubtitle.append(
+                        "<p style=\"margin-top:-5px; margin-bottom:15px; font-style:italic; font-size: 1rem;font-weight: 500;line-height: 1.2;\">\n");
                 codeSubtitle.append("<c:set var=\"subtitleTranslated\" value=\"${fn:startsWith(" + instanceFilterForm
                         + ".subTitleCode,'=')}\" />\n");
                 codeSubtitle.append("<c:if test=\"${subtitleTranslated}\">\n");
@@ -413,11 +415,21 @@ public class BackWebGenerator extends IconUtils {
 
                 // #17 codeHeaderButtons.append(" <button type=\"button\" ");
                 codeHeaderButtons.append("<a ");
+                codeHeaderButtons.append("class=\"btn btn-sm ${button.style.style} float-right botoselecciolist\""
+                        + " href=\"${thehref}\" onclick=\"${thelink}\" title=\"<fmt:message key=\"${button.codeText}\"/>\">\n");
                 codeHeaderButtons.append(
-                        "class=\"btn btn-sm <c:out value=\"${button.style}\" /> float-right botoselecciolist\" style=\"\" "
-                                + " href=\"${thehref}\" onclick=\"${thelink}\" title=\"<fmt:message key=\"${button.codeText}\"/>\">\n");
-                codeHeaderButtons.append("         <i class=\"${button.icon}\"></i>\n");
-                codeHeaderButtons.append("         <fmt:message key=\"${button.codeText}\"/>\n");
+                        "         <i class=\"${button.icon} ${(button.style.style eq 'btn-warning' or button.style.style eq 'btn-light')?'':' icon-white'}\"></i>\n");
+                
+                // Controlar que si el "button.codeText" comença per "=" no es faci el fmt:message (perque ja està traduït)
+                // i si no comença per "=" es faci el fmt:message (perque és un codi de traducció)
+                codeHeaderButtons.append("         <c:choose>\n");
+                codeHeaderButtons.append("             <c:when test=\"${fn:startsWith(button.codeText,'=')}\">\n");
+                codeHeaderButtons.append("               <c:out	 value=\"${fn:substringAfter(button.codeText, '=')}\" escapeXml=\"false\" />\n");
+                codeHeaderButtons.append("             </c:when>\n");
+                codeHeaderButtons.append("             <c:otherwise>\n");                
+                codeHeaderButtons.append("               <fmt:message key=\"${button.codeText}\"/>\n");
+                codeHeaderButtons.append("             </c:otherwise>\n");
+                codeHeaderButtons.append("         </c:choose>\n");
 
                 // #17 codeHeaderButtons.append(" </button>\n");
                 codeHeaderButtons.append("      </a>\n");
@@ -481,15 +493,13 @@ public class BackWebGenerator extends IconUtils {
 
                 final String searchByAdditional = "      <c:forEach var=\"__entry\" items=\"${__theFilterForm.additionalFields}\">\n"
                         + "      <c:if test=\"${ __entry.key < 0 && not empty __entry.value.searchBy }\">\n"
-                        + "      <div class=\"" + inputgroupcss + "\" style=\"padding-right: 24px;padding-bottom: 4px;\">\n"
-                        + "        <c:choose>\n"
+                        + "      <div class=\"" + inputgroupcss
+                        + "\" style=\"padding-right: 24px;padding-bottom: 4px;\">\n" + "        <c:choose>\n"
                         + "          <c:when test=\"${gen:isFieldSearchInRange(__entry.value.searchBy)}\">\n"
                         + "          <label id=\"${__entry.value.searchBy.fullName}_label\" style=\"display: inline;\">\n"
-                        + "          </c:when>\n"
-                        + "          <c:otherwise>\n"
+                        + "          </c:when>\n" + "          <c:otherwise>\n"
                         + "          <label for=\"${__entry.value.searchBy.fullName}\" style=\"display: inline;\">\n"
-                        + "          </c:otherwise>\n"
-                        + "       </c:choose>\n"
+                        + "          </c:otherwise>\n" + "       </c:choose>\n"
                         + "        <span class=\"add-on\"><fmt:message key=\"${__entry.value.codeName}\" />:</span>\n"
                         + "        </label>\n"
                         + "        <fmt:message key=\"genapp.form.searchby\" var=\"cercaperAF\" >\n"
@@ -500,8 +510,7 @@ public class BackWebGenerator extends IconUtils {
                         + "            <input aria-labelledby=\"${__entry.value.searchBy.fullName}_label\" id=\"${__entry.value.searchBy.fullName}\" name=\"${__entry.value.searchBy.fullName}\" class=\"input-small input-medium\" type=\"text\" value=\"${__entry.value.searchByValue}\"/>\n"
                         + "            <span class=\"add-on\"><fmt:message key=\"genapp.to\" /></span>\n"
                         + "            <input aria-labelledby=\"${__entry.value.searchBy.fullName}_label\" id=\"${__entry.value.searchBy.fullName}Fins\" name=\"${__entry.value.searchBy.fullName}Fins\" class=\"input-small input-medium search-query\" type=\"text\" value=\"${__entry.value.searchByValueFins}\"/>\n"
-                        + "          </c:when>\n"
-                        + "          <c:otherwise>\n"
+                        + "          </c:when>\n" + "          <c:otherwise>\n"
                         + "            <input id=\"${__entry.value.searchBy.fullName}\" name=\"${__entry.value.searchBy.fullName}\" class=\"search-query input-medium\" placeholder=\"${cercaperAF}\" type=\"text\" value=\"${__entry.value.searchByValue}\"/>\n"
                         + "          </c:otherwise>\n" + "        </c:choose>\n" + "      </div>\n" + "      </c:if>\n"
                         + "      </c:forEach>\n";
@@ -549,44 +558,41 @@ public class BackWebGenerator extends IconUtils {
                                         + "              <div class=\"input-group-prepend\" style=\"padding-top: 5px;padding-right: 24px;\">\n"
                                         + "              <label for=\"" + ariaLabel + "\" style=\"display: inline;\">\n"
                                         + "                 <span class=\"add-on\"><fmt:message key=\"" + model + "."
-                                        + modelCamp + "\" />:</span>\n" 
-                                        + "              </label>\n"
+                                        + modelCamp + "\" />:</span>\n" + "              </label>\n"
                                         + "              </div>\n" + "\n"
                                         + "              <div class=\"input-group-prepend\" style=\"min-width:200px\">\n"
-                                        + "              <form:select id=\"" + id + "\" path=\"" + modelCamp + "Select\" "
-                                        + " cssClass=\"search-query input-medium form-control select2 select2-hidden-accessible\"" 
+                                        + "              <form:select id=\"" + id + "\" path=\"" + modelCamp
+                                        + "Select\" "
+                                        + " cssClass=\"search-query input-medium form-control select2 select2-hidden-accessible\""
                                         + " multiple=\"true\" style=\"width:100%;\" tabindex=\"-1\" aria-hidden=\"true\">\n"
                                         + "                    <c:forEach var=\"_entry\" items=\"${__theFilterForm.mapOfValuesFor"
                                         + name + "}\">\n"
                                         + "                      <option value=\"${_entry.key}\" ${fn:contains(__theFilterForm."
                                         + modelCamp + "Select, _entry.key)?'selected':''} >${_entry.value}</option>\n"
-                                        + "                    </c:forEach>\n" 
-                                        + "              </form:select>\n"
-                                        + "              </div>\n"
-                                        + "              <script>\n"
+                                        + "                    </c:forEach>\n" + "              </form:select>\n"
+                                        + "              </div>\n" + "              <script>\n"
                                         + "                $(document).ready(function() {\n"
                                         + "                    var $select = $('#" + id + "');\n"
                                         + "                    $select.select2({\n"
-                                        + "                        closeOnSelect: false\n"
-                                        + "                    });\n"
+                                        + "                        closeOnSelect: false\n" + "                    });\n"
                                         + "                    $select.next('.select2-container')\n"
                                         + "                           .find('[role=\"combobox\"]')\n"
                                         + "                           .attr('aria-label', \"" + ariaLabel + "\");\n"
-                                        
+
                                         + "                    $select.next('.select2-container')\n"
                                         + "                           .find('.select2-search__field')\n"
                                         + "                           .attr('aria-label', \"" + ariaLabel + "\");\n"
                                         + "\n"
                                         + "                    $('.select2-selection__rendered').css('padding-bottom','5px');\n"
-                                        + "                });\n"
-                                        + "              </script>\n");
+                                        + "                });\n" + "              </script>\n");
 
                             } else {
 
                                 String ariaLabel = model + "_" + modelCamp;
                                 codeFilterBy.append("            <%-- FILTRE NUMERO DESDE-FINS --%>\n");
 
-                                codeFilterBy.append("              <label id=\"" + ariaLabel + "\" style=\"display: inline;\">\n");
+                                codeFilterBy.append(
+                                        "              <label id=\"" + ariaLabel + "\" style=\"display: inline;\">\n");
                                 codeFilterBy.append("              <span class=\"add-on\"><fmt:message key=\"" + model
                                         + "." + modelCamp + "\" />:</span>\n");
                                 codeFilterBy.append("              </label>\n");
@@ -636,22 +642,25 @@ public class BackWebGenerator extends IconUtils {
                             continue;
                         }
                         if (cls.equals(Time.class)) {
-                            String ariaLabelledById = model + "_" + modelCamp  + "_label";
+                            String ariaLabelledById = model + "_" + modelCamp + "_label";
                             String ariaLabelledByFull = " aria-labelledby=\"" + ariaLabelledById + "\" ";
-                            
+
                             String translationKey = model + "." + modelCamp;
                             codeFilterBy.append("            <%-- FILTRE TIME --%>      \n");
                             codeFilterBy.append("            <div class=\"" + inputgroupcss
                                     + "\" style=\"padding-right:24px;padding-bottom:4px;align-items:center;\">\n");
                             // No s'utilitza <label for="..."> perque aquest text fa referencia a dos camps (Desde/Fins)
-                            codeFilterBy.append("              <label id=\"" + ariaLabelledById + "\" style=\"display: inline;\">\n");
-                            codeFilterBy.append("                  <span class=\"add-on\"><fmt:message key=\"" + translationKey + "\" />:</span>\n");
+                            codeFilterBy.append("              <label id=\"" + ariaLabelledById
+                                    + "\" style=\"display: inline;\">\n");
+                            codeFilterBy.append("                  <span class=\"add-on\"><fmt:message key=\""
+                                    + translationKey + "\" />:</span>\n");
                             codeFilterBy.append("              </label>\n");
                             codeFilterBy.append("\n");
                             codeFilterBy.append(
                                     "              <span class=\"add-on\">&nbsp;<fmt:message key=\"genapp.from\" /></span>\n");
 
-                            codeFilterBy.append(generateTimePicker(modelCamp + "DesdeDiv", modelCamp + "Desde", ariaLabelledByFull));
+                            codeFilterBy.append(generateTimePicker(modelCamp + "DesdeDiv", modelCamp + "Desde",
+                                    ariaLabelledByFull));
 
                             codeFilterBy.append("\n\n");
 
@@ -659,7 +668,8 @@ public class BackWebGenerator extends IconUtils {
                             codeFilterBy.append("                   &nbsp;<fmt:message key=\"genapp.to\" />&nbsp;");
                             codeFilterBy.append("              </span>\n");
 
-                            codeFilterBy.append(generateTimePicker(modelCamp + "FinsDiv", modelCamp + "Fins", ariaLabelledByFull));
+                            codeFilterBy.append(
+                                    generateTimePicker(modelCamp + "FinsDiv", modelCamp + "Fins", ariaLabelledByFull));
 
                             codeFilterBy.append("            </div>\n");
 
@@ -670,28 +680,30 @@ public class BackWebGenerator extends IconUtils {
 
                         if (cls.equals(Date.class)) {
 
-                            
-                            String ariaLabelledById = model + "_" + modelCamp  + "_label";
+                            String ariaLabelledById = model + "_" + modelCamp + "_label";
                             String ariaLabelledByFull = " aria-labelledby=\"" + ariaLabelledById + "\" ";
                             codeFilterBy.append("            <%-- FILTRE DATE --%>\n");
                             codeFilterBy.append("            <div class=\"" + inputgroupcss
                                     + "\" style=\"padding-right:24px;padding-bottom:4px;align-items:center;\">\n");
-                            
+
                             // No s'utilitza <label for="..."> perque aquest text fa referencia a dos camps (Desde/Fins)
-                            codeFilterBy.append("              <label id=\"" + ariaLabelledById + "\" style=\"display: inline;\">\n");
-                            codeFilterBy.append("                  <span class=\"add-on\"><fmt:message key=\"" + model + "."
-                                    + modelCamp + "\" />:</span>\n");
+                            codeFilterBy.append("              <label id=\"" + ariaLabelledById
+                                    + "\" style=\"display: inline;\">\n");
+                            codeFilterBy.append("                  <span class=\"add-on\"><fmt:message key=\"" + model
+                                    + "." + modelCamp + "\" />:</span>\n");
                             codeFilterBy.append("              </label>\n");
                             codeFilterBy.append(
                                     "              <span class=\"add-on\">&nbsp;<fmt:message key=\"genapp.from\" /></span>\n");
 
-                            codeFilterBy.append(generateDatePicker(modelCamp + "DesdeDiv", modelCamp + "Desde",ariaLabelledByFull));
+                            codeFilterBy.append(generateDatePicker(modelCamp + "DesdeDiv", modelCamp + "Desde",
+                                    ariaLabelledByFull));
 
                             codeFilterBy.append("\n");
                             codeFilterBy.append(
                                     "              <span class=\"add-on\">&nbsp;<fmt:message key=\"genapp.to\" />&nbsp;</span>\n");
 
-                            codeFilterBy.append(generateDatePicker(modelCamp + "FinsDiv", modelCamp + "Fins", ariaLabelledByFull));
+                            codeFilterBy.append(
+                                    generateDatePicker(modelCamp + "FinsDiv", modelCamp + "Fins", ariaLabelledByFull));
 
                             codeFilterBy.append("            </div>\n");
 
@@ -700,27 +712,30 @@ public class BackWebGenerator extends IconUtils {
                         }
 
                         if (cls.equals(Timestamp.class)) {
-                            String ariaLabelledById = model + "_" + modelCamp  + "_label";
+                            String ariaLabelledById = model + "_" + modelCamp + "_label";
                             String ariaLabelledByFull = " aria-labelledby=\"" + ariaLabelledById + "\" ";
                             final String translationKey = model + "." + modelCamp;
-              
 
                             codeFilterBy.append("<%-- FILTRE DATE-TIME --%>\n");
                             codeFilterBy.append("            <div class=\"" + inputgroupcss
                                     + "\" style=\"padding-right:24px;padding-bottom:4px;align-items:center;\">\n");
                             // No s'utilitza <label for="..."> perque aquest text fa referencia a dos camps (Desde/Fins)
-                            codeFilterBy.append("              <label id=\"" + ariaLabelledById + "\" style=\"display: inline;\">\n");
-                            codeFilterBy.append("              <span class=\"add-on\"><fmt:message key=\"" + translationKey + "\" />:</span>\n");
+                            codeFilterBy.append("              <label id=\"" + ariaLabelledById
+                                    + "\" style=\"display: inline;\">\n");
+                            codeFilterBy.append("              <span class=\"add-on\"><fmt:message key=\""
+                                    + translationKey + "\" />:</span>\n");
                             codeFilterBy.append("              </label>\n");
                             codeFilterBy.append(
                                     "              <span class=\"add-on\">&nbsp;<fmt:message key=\"genapp.from\" /></span>\n");
 
-                            codeFilterBy.append(generateDateTimePicker(modelCamp + "DesdeDiv", modelCamp + "Desde", ariaLabelledByFull));
+                            codeFilterBy.append(generateDateTimePicker(modelCamp + "DesdeDiv", modelCamp + "Desde",
+                                    ariaLabelledByFull));
 
                             codeFilterBy.append(
                                     "              <span class=\"add-on\">&nbsp;<fmt:message key=\"genapp.to\" />&nbsp;</span>\n");
 
-                            codeFilterBy.append(generateDateTimePicker(modelCamp + "FinsDiv", modelCamp + "Fins", ariaLabelledByFull));
+                            codeFilterBy.append(generateDateTimePicker(modelCamp + "FinsDiv", modelCamp + "Fins",
+                                    ariaLabelledByFull));
 
                             codeFilterBy.append("            </div>\n");
 
@@ -941,8 +956,8 @@ public class BackWebGenerator extends IconUtils {
                 String additionalFieldsHeaderUp = "\n\n"
                         + "        <c:forEach var=\"__entry\" items=\"${__theFilterForm.additionalFields}\">\n"
                         + "        <c:if test=\"${ __entry.key < 0 && ((empty __entry.value.searchBy)? true : !gen:contains(__theFilterForm.hiddenFields, __entry.value.searchBy)) && ((empty __entry.value.groupBy )? true : !gen:contains(__theFilterForm.hiddenFields, __entry.value.groupBy ))}\">\n"
-                        + "        <th>${" + project.getPrefix().toLowerCase() + ":getSortIconsAdditionalField(__theFilterForm,__entry.value)}</th>\n"
-                        + "        </c:if>\n"
+                        + "        <th>${" + project.getPrefix().toLowerCase()
+                        + ":getSortIconsAdditionalField(__theFilterForm,__entry.value)}</th>\n" + "        </c:if>\n"
                         + "        </c:forEach>\n\n";
 
                 String additionalFieldsHeaderDown = additionalFieldsHeaderUp.replace("< 0", ">=0");
@@ -1048,8 +1063,8 @@ public class BackWebGenerator extends IconUtils {
                             + "                  <c:if test=\"${!fn:startsWith(thelink,'javascript:')}\">\n"
                             + "                  <c:url var=\"thehref\" value=\"${thelink}\"/>\n"
                             + "                  <c:url var=\"thelink\" value=\"\"/>\n" + "                  </c:if>\n"
-                            + render.getActionButtonCode("                  ", "<c:out value=\"${button.style}\" />",
-                                    "${thehref}", "${thelink}", "${button.icon}", "${button.codeText}");
+                            + render.getActionButtonCode("                  ", "${button.style.style}", "${thehref}",
+                                    "${thelink}", "${button.icon}", "${button.codeText}");
 
                     // BOTONS ADICIONALS PER CADA ITEM
                     codeButtons.append("            <c:set var=\"bracket\" value=\"{0}\"/>\n");
@@ -1122,7 +1137,7 @@ public class BackWebGenerator extends IconUtils {
                     + "          </c:forEach>\n\n\n";
 
             codeCoreContent.append(additionalFieldsUp);
-            
+
             // CAMPS FORMULARI
 
             for (FieldInfo field : fields) {
@@ -1132,7 +1147,7 @@ public class BackWebGenerator extends IconUtils {
 
                 codeCoreContent.append("        <c:if test=\"${!gen:contains(" + instanceFilterForm + ".hiddenFields,"
                         + modelCampMay + ")}\">\n");
-                
+
                 codeCoreContent.append("        <td>\n");
 
                 try {
@@ -1140,7 +1155,7 @@ public class BackWebGenerator extends IconUtils {
                     if (fileFields.contains(field)) {
                         if (modelCamp.endsWith("ID")) {
                             modelCamp = modelCamp.substring(0, modelCamp.length() - 2);
-                        }                       
+                        }
                         // TODO FER MÈTODE QUE PASSAT UN FITXER RETORNI EL NOM
                         codeCoreContent.append(getOnlyReadFileField(project, model, modelCamp));
                         continue;
@@ -1239,7 +1254,7 @@ public class BackWebGenerator extends IconUtils {
                         }
 
                         case WebType.Checkbox:
-                            
+
                             if (field.getMinAllowedValue() != null) {
                                 codeCoreContent.append("            <fmt:message key=\"" + field.getMinAllowedValue()
                                         + ".${" + model + "." + modelCamp + "}\" />");
@@ -1253,23 +1268,23 @@ public class BackWebGenerator extends IconUtils {
                                 codeCoreContent.append(
                                         "            <img height=\"18\" width=\"18\" src=\"<c:url value=\"/img/icn_alert_${"
                                                 + model + "." + modelCamp + "?'success':'error'}.png\"/>\" alt=\"${"
-                                                        + model + "." + modelCamp + "}\" >\n");
+                                                + model + "." + modelCamp + "}\" >\n");
                                 if (!field.isNotNullable()) {
                                     codeCoreContent.append("            </c:if>\n");
                                 }
                             }
-                            
+
                             continue;
 
                         case WebType.Date:
-                            codeCoreContent.append(
-                                    "         <fmt:formatDate pattern=\"${gen:getDatePattern()}\" value=\"${"
+                            codeCoreContent
+                                    .append("         <fmt:formatDate pattern=\"${gen:getDatePattern()}\" value=\"${"
                                             + model + "." + modelCamp + "}\" />\n");
                             continue;
 
                         case WebType.Time:
-                            codeCoreContent.append(
-                                    "          <fmt:formatDate pattern=\"${gen:getTimePattern()}\" value=\"${"
+                            codeCoreContent
+                                    .append("          <fmt:formatDate pattern=\"${gen:getTimePattern()}\" value=\"${"
                                             + model + "." + modelCamp + "}\" />\n");
                             continue;
 
@@ -1298,7 +1313,6 @@ public class BackWebGenerator extends IconUtils {
                             + "<span class=\"sr-only\">Sense valor</span>\n");
                     codeCoreContent.append("             </c:if>\n");
 
-                    
                     codeCoreContent.append("          </td>\n");
                     codeCoreContent.append("        </c:if>\n");
                 }
@@ -1339,7 +1353,7 @@ public class BackWebGenerator extends IconUtils {
         abstract String getActionButtonCode(String tab, String type, String href, String onclick, String icon,
                 String codeMessage);
 
-        public String getImage(String icon, String tab, String codeMessage) {
+        public String getImage(String type, String icon, String tab, String codeMessage) {
             if (icon.trim().startsWith("${")) {
                 StringBuffer code = new StringBuffer();
                 String simpleVar = icon.trim().substring(2, icon.length() - 1);
@@ -1347,20 +1361,74 @@ public class BackWebGenerator extends IconUtils {
                 code.append(tab + "<img src=\"<c:url value=\"" + icon + "\"/>\" alt=\"" + codeMessage + "\"/>\n");
                 code.append(tab + "</c:if>");
                 code.append(tab + "<c:if test=\"${!fn:startsWith(" + simpleVar + ", '/')}\">\n");
-                code.append(tab + "<i aria-hidden=\"true\" class=\"" + icon + "\"></i>\n");
+
+                AdditionalButtonStyle abs = getAdditionalButtonStyle(type);
+                if (abs == null) {
+                    String realType;
+                    if (type.trim().startsWith("${")) {
+                        realType = type.trim().substring(2, type.length() - 1);
+                    } else {
+                        realType = "'" + type + "'";
+                    }
+
+                    code.append(tab + "<i aria-hidden=\"true\" class=\"" + icon + " ${(" + realType
+                            + " eq 'btn-warning' or " + realType + " eq 'btn-light')?'':' icon-white'} \"></i>\n");
+                } else {
+                    boolean isDark = type.equalsIgnoreCase("btn-warning") || type.equalsIgnoreCase("btn-light");
+                    code.append(tab + "<i aria-hidden=\"true\" class=\"" + icon + " " + (isDark ? "" : " icon-white")
+                            + " \"></i>\n");
+                }
                 code.append(tab + "</c:if>");
 
                 return code.toString();
             } else {
+
+                String iconWhite;
+                AdditionalButtonStyle abs = getAdditionalButtonStyle(type);
+                if (abs == null) {
+
+                    String realType;
+                    if (type.trim().startsWith("${")) {
+                        realType = type.trim().substring(2, type.length() - 1);
+                    } else {
+                        realType = "'" + type + "'";
+                    }
+
+                    iconWhite = "${(" + realType + " eq 'btn-warning' or " + realType
+                            + " eq 'btn-light')?'':' icon-white'}";
+                } else {
+                    iconWhite = type.equalsIgnoreCase("btn-warning") || type.equalsIgnoreCase("btn-light") ? ""
+                            : "icon-white";
+                }
+
                 // NOTA (ca): aria-hidden="true" ja que la icona es purament decorativa;
                 // el text accessible el proporciona el <span class="sr-only"> afegit
                 // al voltant de la crida (veure getActionButtonCode).
-                return tab + "<i aria-hidden=\"true\" class=\"" + icon + "\"></i>";
+                return tab + "<i aria-hidden=\"true\" class=\"" + icon + " " + iconWhite + " \"></i>";
             }
 
         }
 
     }
+    
+    
+    
+    
+    public static AdditionalButtonStyle getAdditionalButtonStyle(String style) {
+        if (style != null && !style.trim().isEmpty()) {
+            style = style.trim();
+            for (AdditionalButtonStyle s : AdditionalButtonStyle.values()) {
+                if (s.getStyle().equalsIgnoreCase(style)) {
+                    return s;
+                }
+            }
+        }
+        
+        return null;
+    }
+    
+    
+    
 
     public static class ActionsRendererDropDownButton extends ActionsRenderer {
 
@@ -1375,9 +1443,10 @@ public class BackWebGenerator extends IconUtils {
             String botomenu = instanceFilterForm + ".additionalInfoForActionsRendererByPK[pk]";
             return "    <div class=\"btn-group\">\n" + "      <a class=\"btn btn-sm " + " ${(empty " + botomenu
                     + ")?'btn-secondary' : " + botomenu + "}\" href=\"#\" style=\"${(empty " + botomenu
-                    + ")? '' : 'color: white;'}\">" + "<i class=\"" + ICON_LIST + " ${(empty " + botomenu
-                    + ")? '' : 'icon-white'}\"></i>" + " <fmt:message key=\"genapp.actions\" /></a>\n"
-                    + "      <a class=\"btn btn-sm ${(empty " + botomenu + ")?'btn-secondary' : " + botomenu
+                    + ")? '' : 'color: white;'}\">" + "<i class=\"" + ICON_LIST + " ${(empty " + botomenu + " or "
+                    + botomenu + " eq 'btn-warning' or " + botomenu + " eq 'btn-light')? '' : ' icon-white'}\"></i>"
+                    + " <fmt:message key=\"genapp.actions\" /></a>\n" + "      <a class=\"btn btn-sm ${(empty "
+                    + botomenu + ")?'btn-secondary' : " + botomenu
                     + "} dropdown-toggle\" data-toggle=\"dropdown\" href=\"#\" aria-label=\"Opcions\">"
                     + "&nbsp;<span class=\"caret\"> </span></a>\n"
                     + "  <ul class=\"dropdown-menu float-right\" style=\"min-width:35px;padding:5px 5px 0px 5px;margin:0px;font-size: 12px\" >\n";
@@ -1403,9 +1472,26 @@ public class BackWebGenerator extends IconUtils {
                 style = "color: white;";
             }
 
+            String message;
+            if (codeMessage.trim().startsWith("=")) {
+                message = codeMessage;
+            } else if (codeMessage.trim().startsWith("${")) {
+
+                message = "<c:if test=\"${fn:startsWith(" + codeMessage.trim().substring(2, codeMessage.length() - 1)
+                        + ",'=')}\">\n" + tab + "    <c:out value=\"${fn:substring("
+                        + codeMessage.trim().substring(2, codeMessage.length() - 1) + ", 1, -1)}\"/>\n" + tab
+                        + "</c:if>\n" + tab + "<c:if test=\"${!fn:startsWith("
+                        + codeMessage.trim().substring(2, codeMessage.length() - 1) + ",'=')}\">\n" + tab
+                        + "    <fmt:message key=\"" + codeMessage.trim().substring(2, codeMessage.length() - 1)
+                        + "\"/>\n" + tab + "</c:if>\n";
+            } else {
+                message = "<fmt:message key=\"" + codeMessage + "\"/>";
+            }
+
             return tab + "<li>\n" + tab + "<a class=\"btn " + type + " btn-sm a_item\" style=\"margin-bottom:5px;"
-                    + style + "\" " + "href=\"" + href + "\" onclick=\"" + onclick + "\">\n" + getImage(icon, tab, codeMessage)
-                    + "\n" + tab + " <fmt:message key=\"" + codeMessage + "\"/>\n" + tab + "</a>\n" + tab + "</li>\n";
+                    + style + "\" " + "href=\"" + href + "\" onclick=\"" + onclick + "\">\n"
+                    + getImage(type, icon, tab, codeMessage) + "\n" + tab + message + "\n" + tab + "</a>\n" + tab
+                    + "</li>\n";
         }
 
     }
@@ -1447,7 +1533,7 @@ public class BackWebGenerator extends IconUtils {
             // Accessibilitat: Title attribute text is the same as text or alternative text.
             //codeButtons.append(" title=\"<fmt:message key=\"" + codeMessage + "\"/>\">\n");
             codeButtons.append(">\n");
-            codeButtons.append(getImage(icon, tab + "   ",  codeMessage) + "\n");
+            codeButtons.append(getImage(type, icon, tab + "   ", codeMessage) + "\n");
             // NOTA (ca): s'afegeix text accessible (sr-only) ja que l'enllac nomes
             // conte una icona (sense text visible), cosa que WAVE marca com a
             // "Links whose text is empty".
@@ -1774,9 +1860,6 @@ public class BackWebGenerator extends IconUtils {
 
                 codeBase.append("\n\n");
 
-                
-
-                
                 codeBase.append("<form:form modelAttribute=\"" + instanceForm
                         + "\" method=\"${(empty method)?'post':method}\" \n");
                 codeBase.append(" enctype=\"multipart/form-data\">\n");
@@ -1814,7 +1897,7 @@ public class BackWebGenerator extends IconUtils {
                 codeBase.append("\n");
 
                 codeBase.append("</form:form>\n");
-                
+
                 // No es visualitza correctament avis en un camp buit required de tipus traducció #225
                 codeBase.append("<script>\n"
                         + "    <%-- Les pipelles no actives de traduccions buides no visualitzen l'avis de camp requerit. --%>\n"
@@ -1828,13 +1911,9 @@ public class BackWebGenerator extends IconUtils {
                         + "                var link = document.querySelector('a[href=\"#' + pane.id + '\"]');\n"
                         + "                if (link) {\n"
                         + "                    $(link).tab('show'); <%-- Bootstrap 4 (jQuery) --%>\n"
-                        + "                }\n"
-                        + "            }\n"
-                        + "        }, true);\n"
-                        + "    });\n"
+                        + "                }\n" + "            }\n" + "        }, true);\n" + "    });\n"
                         + "</script>\n");
 
-                
                 codeBase.append("\n");
                 codeBase.append("\n");
 
@@ -1933,14 +2012,13 @@ public class BackWebGenerator extends IconUtils {
                 code.append("      </c:if>\n");
                 code.append("    </c:forEach>\n");
                 code.append("    </c:if>\n\n");
-                
-                // TODO ERROR
-                
-                // 1. Leyenda informativa inicial exigida por accesibilidad --%>\n"
-                code.append("<small class=\"text-muted\" style=\"font-size:0.8em\"><span class=\"text-danger\" aria-hidden=\"true\">*</span>"
-                        + " &nbsp;<fmt:message key=\"info.camp.obligatori\"/>"
-                        + "</small>\n");
 
+                // TODO ERROR
+
+                // 1. Leyenda informativa inicial exigida por accesibilidad --%>\n"
+                code.append(
+                        "<small class=\"text-muted\" style=\"font-size:0.8em\"><span class=\"text-danger\" aria-hidden=\"true\">*</span>"
+                                + " &nbsp;<fmt:message key=\"info.camp.obligatori\"/>" + "</small>\n");
 
                 // Errors Globals del Formulari
                 code.append(
@@ -2023,11 +2101,12 @@ public class BackWebGenerator extends IconUtils {
 
                 codeButton.append("    </c:if>\n");
                 // #17 codeButton.append(" <button type=\"button\"
-                codeButton.append("    <a class=\"btn <c:out value=\"${button.style}\" />\" \n");
-                
+                codeButton.append("    <a class=\"btn ${button.style.style}\" \n");
+
                 // style=\"${(empty button.style)? '' : 'color: white;'}\" 
                 codeButton.append("       href=\"${thehref}\" onclick=\"${thelink}\">\n");
-                codeButton.append("       <i class=\"${button.icon}\"></i>&nbsp;<fmt:message key=\"${button.codeText}\"/>\n");
+                codeButton.append(
+                        "       <i class=\"${button.icon} ${button.style.style eq 'btn-warning'?'':' icon-white'}\"></i>&nbsp;<fmt:message key=\"${button.codeText}\"/>\n");
 
                 // #17 codeButton.append(" </button>\n");
                 codeButton.append("    </a>\n");
@@ -2076,10 +2155,13 @@ public class BackWebGenerator extends IconUtils {
                     String modelCamp = field.getJavaName();
                     String modelCampMay = instanceFields + "." + field.getJavaName().toUpperCase();
                     Class<?> type = field.getJavaType();
-                    
-                    boolean isRequired = field.isNotNullable() && !(type.equals(boolean.class) || type.equals(Boolean.class));
-                    String requiredInLabel = isRequired ? ("&nbsp;<span class=\"text-danger\" aria-hidden=\"true\">(*)</span>"
-                            + "<span class=\"sr-only\">(obligatori, obligatorio)</span>") : "";
+
+                    boolean isRequired = field.isNotNullable()
+                            && !(type.equals(boolean.class) || type.equals(Boolean.class));
+                    String requiredInLabel = isRequired
+                            ? ("&nbsp;<span class=\"text-danger\" aria-hidden=\"true\">(*)</span>"
+                                    + "<span class=\"sr-only\">(obligatori, obligatorio)</span>")
+                            : "";
 
                     String codeField = generateFieldFormInput(model, instanceForm, fileFields, translationFields, field,
                             modelCamp, project, modelCampMay, isRequired);
@@ -2092,15 +2174,14 @@ public class BackWebGenerator extends IconUtils {
                         code.append("        <tr id=\"" + model + "_" + modelCamp + "_rowid\">\n");
 
                         code.append("          <td id=\"" + model + "_" + modelCamp + "_columnlabelid\">\n");
-                        
+
                         // Si field es traduccions llavors feim un label amb ID
                         if (translationFields.contains(field)) {
                             code.append("            <label id=\"" + model + "_" + modelCamp + "_labelid\">\n");
                         } else {
                             code.append("            <label for=\"" + model + "." + modelCamp + "\">\n");
                         }
-                       
-                      
+
                         code.append("              <fmt:message key=\"" + "${(empty " + instanceForm + ".labels["
                                 + modelCampMay + "])?'" + model + "." + modelCamp + "':" + instanceForm + ".labels["
                                 + modelCampMay + "]}" + "\" />" + requiredInLabel + "\n");
@@ -2133,22 +2214,19 @@ public class BackWebGenerator extends IconUtils {
     private static String generateFieldFormInput(final String model, final String instanceForm,
             List<FieldInfo> fileFields, List<FieldInfo> translationFields, FieldInfo field, String modelCamp,
             Project project, String modelCampMay, boolean isRequired) throws Exception {
-        
-        
+
         String requiredInInputTag = isRequired ? " required=\"required\"  aria-required=\"true\" " : "";
         String requiredInInputHTML5 = isRequired ? " required aria-required=\"true\" " : "";
 
         StringBuffer code = new StringBuffer();
 
         final String readOnlyCondition = "gen:contains(" + instanceForm + ".readOnlyFields ," + modelCampMay + ")";
-        
+
         final String readOnlyAttributeTag = "readonly=\"${" + readOnlyCondition + "? 'true' : 'false'}\"";
-        
+
         //final String readOnlyAttributeHTML5 = "${" + readOnlyCondition + "? 'readonly' : ''}\"";
 
-
         final String cssClass = "form-control  ${" + readOnlyCondition + "? ' uneditable-input' : ''}"; // col-md-9-optional
-        
 
         if (fileFields.contains(field)) {
 
@@ -2176,12 +2254,13 @@ public class BackWebGenerator extends IconUtils {
             String classFile = "custom-file-input " + cssClass;
             // NOTA: No s'afegeix l'attribut "required" ni 'aria-required="true"' ja que no es pot definir valor
             // per defecte en un camp de tipus fitxer 
-            code.append("                  <input id=\"" + model + "." + modelCamp + "\" name=\"" + modelCamp + "\" class=\""
-                    + classFile + "\"  type=\"file\"  />\n");
+            code.append("                  <input id=\"" + model + "." + modelCamp + "\" name=\"" + modelCamp
+                    + "\" class=\"" + classFile + "\"  type=\"file\"  />\n");
 
             code.append("                  <span id=\"" + modelCamp
                     + "-custom-file-label2\" class=\"custom-file-label\" >\n");
-            code.append("                    <c:if test=\"${ empty " + instanceForm + "." + model + "." + fileObj + "}\">\n");
+            code.append("                    <c:if test=\"${ empty " + instanceForm + "." + model + "." + fileObj
+                    + "}\">\n");
             code.append("                    <fmt:message key=\"genapp.form.file.select\"/>\n");
             // code.append(" <fmt:message key=\"genapp.form.file.select\"/>\n");
             code.append("                    </c:if>\n");
@@ -2190,15 +2269,15 @@ public class BackWebGenerator extends IconUtils {
             code.append("                </div>\n");
 
             code.append("                <c:choose>\n");
-            
+
             // =======================  TE VALOR ASSIGNAT !!!!!
             code.append("                <c:when test=\"${not empty " + instanceForm + "." + model + "." + fileObj
                     + "}\">\n");
 
             // code.append(" <c:if test=\"${!" + readOnlyCondition + "}\" >\n");
             code.append("                <div class=\"input-group-append input-group-append-file\">\n");
-            code.append("                  <span class=\"input-group-text\" id=\"" + modelCamp
-                    + "-custom-file-label\">\n");
+            code.append(
+                    "                  <span class=\"input-group-text\" id=\"" + modelCamp + "-custom-file-label\">\n");
             // code.append(" <fmt:message key=\"genapp.form.file.change\"/>\n");
             code.append("                  <small>"
                     + getOnlyReadFileFieldWithoutCondition(project, instanceForm + "." + model, fileObj)
@@ -2207,9 +2286,12 @@ public class BackWebGenerator extends IconUtils {
             code.append("                  </span>\n");
             if (!field.isNotNullable) {
                 code.append("                  <span class=\"input-group-text\" >\n");
-                code.append("                        <form:checkbox id=\"" + modelCamp + "Delete\" path=\"" + modelCamp + "Delete\"/>\n");
-                code.append("                        <label style=\"margin-bottom:0px\" for=\"" + modelCamp + "Delete\">\n");
-                code.append("                        <small style=\"color:#000\">&nbsp;<fmt:message key=\"genapp.form.file.delete\"/></small>\n");
+                code.append("                        <form:checkbox id=\"" + modelCamp + "Delete\" path=\"" + modelCamp
+                        + "Delete\"/>\n");
+                code.append("                        <label style=\"margin-bottom:0px\" for=\"" + modelCamp
+                        + "Delete\">\n");
+                code.append(
+                        "                        <small style=\"color:#000\">&nbsp;<fmt:message key=\"genapp.form.file.delete\"/></small>\n");
                 code.append("                        </label>\n");
                 code.append("                  </span>\n");
 
@@ -2228,10 +2310,10 @@ public class BackWebGenerator extends IconUtils {
 
             code.append("                </c:otherwise>\n");
             code.append("                </c:choose>\n");
-            
+
             // -----------  Codi per actualitzar Nom del fitxer als LABELs
             code.append("                <script>\n");
-            code.append("					$('#"  + model + "\\\\." + modelCamp + "').on('change', function(){\n");
+            code.append("					$('#" + model + "\\\\." + modelCamp + "').on('change', function(){\n");
             code.append("						var ruta = $('#" + model + "\\\\." + modelCamp + "').val(); \n");
             code.append("						var rutaArray = ruta.split('\\\\');\n");
             code.append("						$('#" + modelCamp + "-custom-file-label').css('display','block');\n");
@@ -2263,7 +2345,8 @@ public class BackWebGenerator extends IconUtils {
             code.append("            <li class=\"nav-item \">\n");
             code.append(
                     "                 <a class=\"nav-link ${(counter.index == 0)? 'active':''}\" href=\"#tab_${counter.index}_"
-                            + simpleName + "_${idioma.idiomaID}\" lang=\"${idioma.idiomaID}\" data-toggle=\"tab\">${idioma.nom}</a>\n");
+                            + simpleName
+                            + "_${idioma.idiomaID}\" lang=\"${idioma.idiomaID}\" data-toggle=\"tab\">${idioma.nom}</a>\n");
             code.append("            </li>\n");
             code.append("          </c:forEach>\n");
             code.append("           \n");
@@ -2290,8 +2373,8 @@ public class BackWebGenerator extends IconUtils {
                 type = "<form:input";
                 config = "";
             }
-            
-            type = type + requiredInInputTag + " aria-labelledby=\"" + model + "_" + modelCamp +  "_labelid\"";
+
+            type = type + requiredInInputTag + " aria-labelledby=\"" + model + "_" + modelCamp + "_labelid\"";
 
             code.append("               " + type + " path=\"" + fullmodel
                     + ".traduccions['${idioma.idiomaID}'].valor\" " + "cssClass=\"" + cssClass + "\" " + "readonly=\"${"
@@ -2355,11 +2438,10 @@ public class BackWebGenerator extends IconUtils {
                 // code.append(" <div class=\"input-append\">\n");
                 final String formInputReadOnlyTag = readOnlyAttributeTag + " cssClass=\"" + cssClass + "\" ";
                 code.append("            <form:input "
-                        + formInputReadOnlyTag.replace("cssClass=\"", "cssClass=\"" + newInputSize + " ") + " style=\"\" "
-                        + maxlength + " path=\"" + model + "." + modelCamp + "\" "
+                        + formInputReadOnlyTag.replace("cssClass=\"", "cssClass=\"" + newInputSize + " ")
+                        + " style=\"\" " + maxlength + " path=\"" + model + "." + modelCamp + "\" "
                         // + ((webType == WebType.URL)?" onClick=\"${__onClick}\" ": "")
-                        + requiredInInputTag
-                        + "  />\n\n");
+                        + requiredInInputTag + "  />\n\n");
 
                 if (webType == WebType.URL) {
                     code.append("           </c:if>\n\n");
@@ -2397,18 +2479,17 @@ public class BackWebGenerator extends IconUtils {
 
                 code.append(
                         "          <input type=\"text\" readonly=\"true\" class=\"form-control col-md-9-optional uneditable-input\" "
-                                + "value=\"${gen:findValue(" + instanceForm + "." + model + "." + modelCamp + "," + instanceForm
-                        + ".listOf" + fkTableName + "For" + name + ")}\" aria-label=\"" + model + "." + modelCamp +  "\"  "
-                                + requiredInInputHTML5 + " />\n");
+                                + "value=\"${gen:findValue(" + instanceForm + "." + model + "." + modelCamp + ","
+                                + instanceForm + ".listOf" + fkTableName + "For" + name + ")}\" aria-label=\"" + model
+                                + "." + modelCamp + "\"  " + requiredInInputHTML5 + " />\n");
                 code.append("          </c:if>\n");
                 code.append("          <c:if test=\"${!" + readOnlyCondition + "}\" >\n");
                 code.append("          <c:set var=\"containEmptyValue\"  value=\"false\" />\n");
                 code.append("          <form:select path=\"" + model + "." + modelCamp + "\" "
                         + "cssClass=\"form-control col-md-9-optional\" "
                         //+ "aria-label=\"" + model + "." + modelCamp +  "\" "
-                        + requiredInInputTag
-                        + " onchange=\"if(typeof onChange" + name + " == 'function') {  onChange" + name
-                        + "(this); };\">\n\n\n");
+                        + requiredInInputTag + " onchange=\"if(typeof onChange" + name + " == 'function') {  onChange"
+                        + name + "(this); };\">\n\n\n");
 
                 code.append("            <c:forEach items=\"${" + instanceForm + ".listOf" + fkTableName + "For" + name
                         + "}\" var=\"tmp\">\n");
@@ -2427,8 +2508,8 @@ public class BackWebGenerator extends IconUtils {
                     // TODO Per passar W3.ORG requereix label=" ", però això fa que es visualitzi incorrectament en FIrefox 
                     code.append("                  <option value=\"\" selected></option>\n\n");
                     code.append("              </c:if>\n");
-                    code.append(
-                            "              <c:if test=\"${not empty __theForm." + model + "." + modelCamp + " }\">\n\n");
+                    code.append("              <c:if test=\"${not empty __theForm." + model + "." + modelCamp
+                            + " }\">\n\n");
                     // TODO Per passar W3.ORG requereix label=" ", però això fa que es visualitzi incorrectament en FIrefox
                     code.append("                  <option value=\"\" ></option>\n");
                     code.append("              </c:if>\n");
@@ -2438,8 +2519,8 @@ public class BackWebGenerator extends IconUtils {
                 code.append("          </form:select>\n");
                 if ("search".equalsIgnoreCase(field.getMaxAllowedValue())) {
                     code.append("          <script>\n" + "              $(document).ready(function() {\n"
-                            + "                  $('#" + id.replace(".", "\\\\.") + "').select2();\n" + "              });\n"
-                            + "          </script>\n");
+                            + "                  $('#" + id.replace(".", "\\\\.") + "').select2();\n"
+                            + "              });\n" + "          </script>\n");
                 }
                 code.append("          </c:if>\n");
                 // code.append(generateReadOnlySelect(" ", id, readOnlyCondition));
@@ -2513,15 +2594,15 @@ public class BackWebGenerator extends IconUtils {
                     prefix = "genapp.checkbox";
                     code.append("              <form:errors  path=\"" + model + "." + modelCamp
                             + "\" cssClass=\"errorField alert alert-danger\" />\n");
-                    
+
                     code.append("<fieldset>\n");
                     code.append("<legend class=\"sr-only\">Evitar errors d'Accessibilitat</legend>\n");
                     code.append("              <form:checkbox cssClass=\"\" onclick=\"javascript:return ${ "
-                            + readOnlyCondition + "? 'false' : 'true'}\" id=\"" + model + "." + modelCamp
-                            + "\" path=\"" + model + "." + modelCamp + "\"  " + requiredInInputTag + " />\n"); // style=\"width:1%\"
-                    
+                            + readOnlyCondition + "? 'false' : 'true'}\" id=\"" + model + "." + modelCamp + "\" path=\""
+                            + model + "." + modelCamp + "\"  " + requiredInInputTag + " />\n"); // style=\"width:1%\"
+
                     code.append("</fieldset>\n");
-                                                                                                                                                                                                                   // ????
+                    // ????
                 } else {
                     if (prefix == null) {
                         prefix = "genapp.checkbox";
@@ -2574,31 +2655,35 @@ public class BackWebGenerator extends IconUtils {
 
     }
 
-    protected static String generateTimePicker(String componentID, String path, String ariaLabelledBy) throws Exception {
+    protected static String generateTimePicker(String componentID, String path, String ariaLabelledBy)
+            throws Exception {
         final int webType = WebType.Time;
         final String readOnlyCondition = "false";
         final String readOnlyAttribute = "";
-        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path, ariaLabelledBy, "");
+        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path,
+                ariaLabelledBy, "");
     }
 
     protected static String generateDateTimePicker(String componentID, String path, String ariaLabel) throws Exception {
         final int webType = WebType.DateTime;
         final String readOnlyCondition = "false";
         final String readOnlyAttribute = "";
-        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path, ariaLabel, "");
+        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path, ariaLabel,
+                "");
     }
 
-    protected static String generateDatePicker(String componentID, String path, String ariaLabelledBy) throws Exception {
+    protected static String generateDatePicker(String componentID, String path, String ariaLabelledBy)
+            throws Exception {
 
         final int webType = WebType.Date;
         final String readOnlyCondition = "false";
         final String readOnlyAttribute = "";
-        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path, ariaLabelledBy, "");
+        return generateCommonDateTimePicker(webType, readOnlyCondition, readOnlyAttribute, componentID, path,
+                ariaLabelledBy, "");
     }
 
     protected static String generateCommonDateTimePicker(int webType, final String readOnlyCondition,
-            final String readOnlyAttributeTag, String componentID, String path, 
-            String ariaLabelledBy, // TODO ERROR
+            final String readOnlyAttributeTag, String componentID, String path, String ariaLabelledBy, // TODO ERROR
             String requiredInInputTag) throws Exception {
 
         String pattern;
@@ -2640,7 +2725,7 @@ public class BackWebGenerator extends IconUtils {
                 + "\"  data-toggle=\"datetimepicker\">\n");
         code.append("                        <div class=\"input-group-text\"><i class=\"" + icon + "\"></i></div>\n");
         code.append("                    </div>\n");
-        
+
         code.append("        <script>\n");
         code.append("            $(function () {\n");
         code.append("                $('#" + componentID + "').datetimepicker({\n");
@@ -2652,12 +2737,10 @@ public class BackWebGenerator extends IconUtils {
         code.append("                });\n");
         code.append("            });\n");
         code.append("        </script>\n");
-        
+
         code.append("                    </c:if>\n");
         code.append("                </div>\n");
         code.append("            </div>\n");
-
-
 
         return code.toString();
     }
