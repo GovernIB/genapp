@@ -1,5 +1,7 @@
 package org.fundaciobit.demogenapp.back.controller.admin;
 
+import java.util.Map;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.fundaciobit.demogenapp.back.controller.webdb.AlumneController;
@@ -8,6 +10,8 @@ import org.fundaciobit.demogenapp.back.form.webdb.AlumneForm;
 import org.fundaciobit.demogenapp.back.utils.Tab;
 import org.fundaciobit.genapp.common.i18n.I18NException;
 import org.fundaciobit.genapp.common.web.HtmlUtils;
+import org.fundaciobit.genapp.common.web.form.AdditionalButton;
+import org.fundaciobit.genapp.common.web.form.AdditionalButtonStyle;
 import org.fundaciobit.genapp.common.web.menuoptions.MenuOption;
 import org.fundaciobit.genapp.common.web.tiles.Tile;
 import org.fundaciobit.genapp.common.web.tiles.TileAttribute;
@@ -49,6 +53,48 @@ public class AlumneAdminController extends AlumneController {
         AlumneFilterForm alumneFilterForm = super.getAlumneFilterForm(pagina, mav, request);
 
         HtmlUtils.saveMessageInfo(request, "Exemple de gestió tota encapsulada en un Controller");
+        
+        if (alumneFilterForm.isNou()) {
+
+            // Afegir Accions a cada fila (additionabuttonsForEachIntem)
+    
+            //  type, icon
+            Map<AdditionalButtonStyle, String> botonsDeAccions2 = Map.of(
+                    // btn-primary
+                    AdditionalButtonStyle.PRIMARY, "fas fa-star",
+                    // "btn-secondary"
+                    AdditionalButtonStyle.SECONDARY, "fas fa-star-of-life",
+                    // ("btn-danger")
+                    AdditionalButtonStyle.DANGER, "fas fa-radiation");
+            Map<AdditionalButtonStyle, String> botonsDeAccions1 = Map.of(
+                    // "btn-success"
+                    AdditionalButtonStyle.SUCCESS, "fas fa-check-square",
+                    // ("btn-warning")
+                    AdditionalButtonStyle.WARNING, "fas fa-exclamation-triangle",
+                    // ("btn-info")
+                    AdditionalButtonStyle.INFO, "fas fa-info-circle",
+                    // ("btn-light")
+                    AdditionalButtonStyle.LIGHT, "fas fa-lightbulb",
+                    // ("btn-dark")
+                    AdditionalButtonStyle.DARK, "fas fa-moon");
+    
+            // String icon, String codeText, String link, AdditionalButtonStyle style
+            botonsDeAccions1.forEach((style, icon) -> {
+                String link = "javascript:alert('Exemple de Boto addAdditionalButtonForEachItem (AdditionalButtonStyle."
+                        + style.name() + ")');";
+                alumneFilterForm.addAdditionalButtonForEachItem(new AdditionalButton(icon,
+                        "=Botó addAdditionalButtonForEachItem (" + style.name() + ")", link, style));
+            });
+    
+            // Afegir botons addicional a la part superior de la llista
+            botonsDeAccions2.forEach((style, icon) -> {
+    
+                String link = "javascript:alert('Exemple de Boto addAdditionalButton (AdditionalButtonStyle." + style.name()
+                        + ")');";
+                alumneFilterForm.addAdditionalButton(
+                        new AdditionalButton(icon, "=Botó addAdditionalButton (" + style.name() + ")", link, style));
+            });
+        }
 
         return alumneFilterForm;
     }
