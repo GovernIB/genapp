@@ -1441,9 +1441,11 @@ public class BackWebGenerator extends IconUtils {
         public String getHeader(String instanceFilterForm) {
 
             String botomenu = instanceFilterForm + ".additionalInfoForActionsRendererByPK[pk]";
-            return "    <div class=\"btn-group\">\n" + "      <a class=\"btn btn-sm " + " ${(empty " + botomenu
-                    + ")?'btn-secondary' : " + botomenu + "}\" href=\"#\" style=\"${(empty " + botomenu
-                    + ")? '' : 'color: white;'}\">" + "<i class=\"" + ICON_LIST + " ${(empty " + botomenu + " or "
+            return "    <div class=\"btn-group\">\n" 
+                    + "      <a class=\"btn btn-sm " + " ${(empty " + botomenu
+                    + ")?'btn-secondary' : " + botomenu + "}\" href=\"#\" style=\"${(empty " + botomenu + " or "
+                            + botomenu + " eq 'btn-warning' or " + botomenu + " eq 'btn-light')?'':'color:white' }\">" 
+                    + "<i class=\"" + ICON_LIST + " ${(empty " + botomenu + " or "
                     + botomenu + " eq 'btn-warning' or " + botomenu + " eq 'btn-light')? '' : ' icon-white'}\"></i>"
                     + " <fmt:message key=\"genapp.actions\" /></a>\n" + "      <a class=\"btn btn-sm ${(empty "
                     + botomenu + ")?'btn-secondary' : " + botomenu
@@ -1482,8 +1484,7 @@ public class BackWebGenerator extends IconUtils {
                         + codeMessage.trim().substring(2, codeMessage.length() - 1) + ", 1, -1)}\"/>\n" + tab
                         + "</c:if>\n" + tab + "<c:if test=\"${!fn:startsWith("
                         + codeMessage.trim().substring(2, codeMessage.length() - 1) + ",'=')}\">\n" + tab
-                        + "    <fmt:message key=\"" + codeMessage.trim().substring(2, codeMessage.length() - 1)
-                        + "\"/>\n" + tab + "</c:if>\n";
+                        + "    <fmt:message key=\"" + codeMessage + "\"/>\n" + tab + "</c:if>\n";
             } else {
                 message = "<fmt:message key=\"" + codeMessage + "\"/>";
             }

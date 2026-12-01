@@ -70,7 +70,7 @@
             </c:when>
            <c:when test="${__theFilterForm.actionsRenderer == 2}">
                 <div class="btn-group">
-      <a class="btn btn-sm  ${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk])?'btn-secondary' : __theFilterForm.additionalInfoForActionsRendererByPK[pk]}" href="#" style="${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk])? '' : 'color: white;'}"><i class="fas fa-list ${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk] or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-warning' or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-light')? '' : ' icon-white'}"></i> <fmt:message key="genapp.actions" /></a>
+      <a class="btn btn-sm  ${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk])?'btn-secondary' : __theFilterForm.additionalInfoForActionsRendererByPK[pk]}" href="#" style="${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk] or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-warning' or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-light')?'':'color:white' }"><i class="fas fa-list ${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk] or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-warning' or __theFilterForm.additionalInfoForActionsRendererByPK[pk] eq 'btn-light')? '' : ' icon-white'}"></i> <fmt:message key="genapp.actions" /></a>
       <a class="btn btn-sm ${(empty __theFilterForm.additionalInfoForActionsRendererByPK[pk])?'btn-secondary' : __theFilterForm.additionalInfoForActionsRendererByPK[pk]} dropdown-toggle" data-toggle="dropdown" href="#" aria-label="Opcions">&nbsp;<span class="caret"> </span></a>
   <ul class="dropdown-menu float-right" style="min-width:35px;padding:5px 5px 0px 5px;margin:0px;font-size: 12px" >
             <c:if test="${__theFilterForm.editButtonVisible}">
@@ -116,7 +116,7 @@
                       <c:out value="${fn:substring(button.codeText, 1, -1)}"/>
                   </c:if>
                   <c:if test="${!fn:startsWith(button.codeText,'=')}">
-                      <fmt:message key="button.codeText"/>
+                      <fmt:message key="${button.codeText}"/>
                   </c:if>
 
                   </a>
@@ -143,7 +143,7 @@
                       <c:out value="${fn:substring(button.codeText, 1, -1)}"/>
                   </c:if>
                   <c:if test="${!fn:startsWith(button.codeText,'=')}">
-                      <fmt:message key="button.codeText"/>
+                      <fmt:message key="${button.codeText}"/>
                   </c:if>
 
                   </a>
